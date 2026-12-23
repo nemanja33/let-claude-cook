@@ -1,0 +1,19 @@
+name: skills
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check skill headers
+        run: bash scripts/check-skills.sh
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh skills/*/scripts/*.sh
