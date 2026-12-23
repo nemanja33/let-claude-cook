@@ -66,3 +66,11 @@ winget install --id Git.Git -e
 Reopen the terminal and Claude Code after installing either one.
 
 You don't have to check these by hand. The skill checks first and, if something is missing, tells you what to run.
+
+## Checking the skills
+
+GitHub Actions checks every skill header and runs ShellCheck on the scripts. To run the header check yourself:
+
+```bash
+bash scripts/check-skills.sh
+```
