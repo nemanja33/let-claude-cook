@@ -5,6 +5,7 @@ Claude Code skills with meme names that do useful work.
 | Skill | What it does |
 |---|---|
 | [`/do-the-git-thing`](skills/do-the-git-thing/SKILL.md) | Commits, pushes, opens a PR, handles the review agent's comments and merges when everything is green |
+| [`/let-claude-cook`](skills/let-claude-cook/SKILL.md) | Takes a goal to a finished feature: asks what is unclear, plans, writes ticket batches and prompts, reviews them, implements and verifies batch by batch, then audits the finished work |
 
 ## Install
 
@@ -26,7 +27,17 @@ New-Item -ItemType Junction -Path "$HOME\.claude\skills\do-the-git-thing" -Targe
 
 On Windows, the project link in `.claude/skills` may check out as a plain text file, so use the commands above even inside this repo.
 
+To link another skill, use its name in place of `do-the-git-thing`.
+
 ## Usage
+
+```
+/let-claude-cook add CSV export to the reports page
+/let-claude-cook <goal> --time 2h      # start no new ticket after two hours
+/let-claude-cook <goal> --no-commit    # leave everything uncommitted
+```
+
+Run it with the same goal again to resume. It works on its own branch and needs a clean tree to start, so commit your work first and leave the project alone while it runs. Its documents go in `docs/<feature>/` and stay out of git.
 
 ```
 /do-the-git-thing              # picks the target branch from the repo's habits
