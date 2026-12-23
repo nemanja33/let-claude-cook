@@ -32,7 +32,7 @@ For a new run:
 
 - **No goal:** ask for one.
 - **Too small** (a fix you could make in minutes): say this process costs more than it returns, and offer to just do it.
-- **Too big** (several features that could ship separately): propose a split and ask which to cook first.
+- **Too big** (several features that could ship separately): propose a split and ask which to build first.
 
 The docs folder is `docs/<feature>/` in the project root unless `--docs` says otherwise. These documents never get committed: add the folder to the file printed by `git rev-parse --git-path info/exclude`, which changes nothing anyone else sees. Excluding does not hide files git already tracks, so if the folder has any, use another.
 
@@ -95,7 +95,7 @@ Then have another fresh agent review the documents:
 
 Fix and re-review, at most twice. If the review shows the plan itself is wrong, go back to step 4. Then tell the user the batches and ticket count, and start. No second approval unless the scope changed.
 
-## 6. Cook, batch by batch
+## 6. Implement, batch by batch
 
 Do tickets one at a time. For each:
 
