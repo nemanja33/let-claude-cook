@@ -5,7 +5,7 @@ Claude Code skills with meme names that do useful work.
 | Skill | What it does |
 |---|---|
 | [`/do-the-git-thing`](skills/do-the-git-thing/SKILL.md) | Commits, pushes, opens a PR, handles the review agent's comments and merges when everything is green |
-| [`/let-claude-cook`](skills/let-claude-cook/SKILL.md) | Takes a goal to a finished feature: asks what is unclear, plans, writes ticket batches and prompts, reviews them, implements and verifies batch by batch, stopping after each for you to check, then audits the finished work |
+| [`/let-claude-cook`](skills/let-claude-cook/SKILL.md) | Takes a goal to a finished feature: asks what is unclear, plans, writes ticket batches and prompts, reviews them, implements and verifies batch by batch, committing on its own or waiting for your review, then audits the finished work |
 
 ## Install
 
@@ -37,7 +37,7 @@ To link another skill, use its name in place of `do-the-git-thing`.
 /let-claude-cook <goal> --no-commit    # leave everything uncommitted
 ```
 
-It stops after every ticket batch with steps for you to check it, and goes on when you tell it to continue. Run it with the same goal again to resume in a new session. It works on its own branch and needs a clean tree to start, so commit your work first and leave the project alone while a batch is running. Its documents go in `docs/<feature>/` and stay out of git.
+At the start it asks whether to commit automatically, or to wait for your approval before committing each ticket or each batch. Run it with the same goal again to resume in a new session. It works on its own branch and needs a clean tree to start, so commit your work first and leave the project alone while it is building. Its documents go in `docs/<feature>/` and stay out of git.
 
 ```
 /do-the-git-thing              # picks the target branch from the repo's habits

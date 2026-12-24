@@ -1,6 +1,6 @@
 ---
 name: let-claude-cook
-description: Take a goal to a finished, verified feature - ask what is unclear, plan in plan mode, write the plan, ticket batches and per-ticket prompts to a docs folder, review them, then implement batch by batch on a feature branch, stopping after each batch for the user to verify, and audit the result.
+description: Take a goal to a finished, verified feature - ask what is unclear, plan in plan mode, write the plan, ticket batches and per-ticket prompts to a docs folder, review them, then implement batch by batch on a feature branch, committing automatically or waiting for the user's review as they choose at the start, and audit the result.
 argument-hint: "<goal> [--time 2h] [--no-commit] [--docs <dir>]"
 disable-model-invocation: true
 model: opus
@@ -11,7 +11,7 @@ effort: high
 
 Goal and options: `$ARGUMENTS`
 
-You run a feature from a sentence to working code. The user answers questions at the start, approves the plan, and then checks each batch before the next one begins. Within a batch, carry on wherever their answers and the plan already cover you.
+You run a feature from a sentence to working code. The user answers questions at the start, including how much they want to review, and approves the plan. Between the reviews they asked for, carry on wherever their answers and the plan already cover you.
 
 Take the time the work needs. Getting it right matters more than getting it finished: a batch is done when it is proven to work, not when the code exists.
 
@@ -28,7 +28,7 @@ You yourself should run on Opus at high effort. The header above asks for that, 
 
 ## 0. Start or resume
 
-Look for `progress.md` under the docs folder. If one matches this goal, read it, check it against the branch and `git log`, say where things stand, and continue from the first unfinished step. If the run is waiting after a batch, follow "When the user continues" in step 6. A ticket left at `doing` was interrupted: if it passes verification, finish it. If not, show what changed since its snapshot and ask whether any of it is theirs before restoring (step 6) and starting it again. Never start over or overwrite documents without being asked.
+Look for `progress.md` under the docs folder. If one matches this goal, read it, check it against the branch and `git log`, say where things stand, and continue from the first unfinished step. If the run is waiting at a checkpoint, present it again and ask (step 6). If no mode is recorded, ask for it before doing anything else. A ticket left at `doing` was interrupted: if it passes verification, finish it. If not, show what changed since its snapshot and ask whether any of it is theirs before restoring (step 6) and starting it again. Never start over or overwrite documents without being asked.
 
 For a new run:
 
@@ -48,12 +48,22 @@ Then ask, with AskUserQuestion, only what changes what gets built: behavior, sco
 
 Settle one more thing here: the **done check**, the observable proof that the goal is met.
 
+**Always ask for the mode**, along with the other questions, even when nothing else is unclear:
+
+| Mode | What happens |
+|---|---|
+| Review each ticket (recommend this) | After each ticket, nothing is committed until the user approves. Then commit and start the next. |
+| Review each batch | The same, after each batch of tickets. |
+| Commit automatically | Each passing ticket is committed and the run continues through all batches without stopping. |
+
+Record the answer in `progress.md`. The user can change it at any time. Never assume automatic: without a clear answer, ask again. With `--no-commit`, the review modes still stop for approval, but nothing is committed.
+
 ## 2. Prepare the branch
 
 The run works in the project folder, on its own branch. That is safe only if it starts clean: then every later change belongs to this run and can be committed or rolled back without touching the user's work.
 
 1. `git status --porcelain` must be empty. If not, ask the user to commit or stash their work first; do not do it for them unless they ask.
-2. Tell them not to edit the project while a batch is running. To keep working meanwhile, they can use a second clone. Between batches the project is theirs.
+2. Tell them not to edit the project while you are building. To keep working meanwhile, they can use a second clone.
 3. Record the current branch and commit as the base, then `git switch -c <feature>`. If that branch already exists and `progress.md` does not show it is yours, pick another name.
 4. Before running anything, check what the local settings (`.env` and the like) point to. If a database or service is not a local or test one, ask.
 5. Run the existing checks and record what already fails, so it is neither blamed on this work nor "fixed" by accident.
@@ -77,7 +87,7 @@ Before showing it, have a fresh agent review it against the goal, the answers an
 - What is missing: error, empty and loading states, permissions, migrations, accessibility, tests, rollback?
 - What is the riskiest assumption?
 
-Fix what holds up, then present the plan with ExitPlanMode. List in it any dependency to add, existing file to delete or migration to write, so that approving the plan approves those. Mention that choosing auto mode there lets each batch run without permission prompts. If they reject it, revise and present again.
+Fix what holds up, then present the plan with ExitPlanMode. List in it any dependency to add, existing file to delete or migration to write, so that approving the plan approves those. Mention that choosing auto mode there avoids permission prompts; it does not change the review mode they picked. If they reject it, revise and present again.
 
 ## 5. Write the tickets and prompts
 
@@ -95,7 +105,7 @@ Then have another fresh agent review the documents:
 - Every acceptance criterion can be checked by a command or an observation.
 - Every prompt names real files, stands alone, carries the safety rules and agrees with its ticket and the decisions.
 
-Fix and re-review, at most twice. If the review shows the plan itself is wrong, go back to step 4. Then tell the user the batches and ticket count, and that you will stop after each batch, and start the first. No second approval of the plan unless the scope changed.
+Fix and re-review, at most twice. If the review shows the plan itself is wrong, go back to step 4. Then tell the user the batches and ticket count, remind them of the mode, and start the first. No second approval of the plan unless the scope changed.
 
 ## 6. Implement, batch by batch
 
@@ -115,9 +125,15 @@ Do tickets one at a time. For each:
    ```
 
    This removes everything after the snapshot, new files included, and the patch keeps a copy. Ignored files are not restored: if the ticket created or changed any, deal with those by name, never with `git clean`.
-5. **If it passes,** check `git status` for reports, screenshots and other files a check left behind, and delete the ones this run created. Then commit the ticket's changes in the repo's commit style, with no AI attribution. With `--no-commit`, leave them uncommitted and record a suggested message.
+5. **If it passes,** check `git status` for reports, screenshots and other files a check left behind, and delete the ones this run created. Record a suggested commit message, then follow the mode:
 
-After each batch, have a fresh agent review the batch's diff (`git add -A`, then `git diff --cached <first-ticket-snapshot>`). Reviewers only read, and give file and line for every finding. Fix what holds up the same way as a ticket: snapshot, fix, verify, commit (unless `--no-commit`).
+   - **Review each ticket:** do not commit. Go to the checkpoint.
+   - **Review each batch:** do not commit. Go on to the next ticket of the batch.
+   - **Commit automatically:** commit the ticket's changes and go on.
+
+Commits follow the repo's commit style, with no AI attribution. With `--no-commit` there are none in any mode.
+
+After each batch, have a fresh agent review the batch's diff (`git add -A`, then `git diff --cached <first-ticket-snapshot>`). Reviewers only read, and give file and line for every finding. Fix what holds up the same way as a ticket: snapshot, fix, verify. Then, by mode: go to the checkpoint, or commit the fixes, give a short update and start the next batch.
 
 **Browser:** check anything a user sees in a real browser, with whatever browser tool is available: the flows, the console, narrow and wide screens, light and dark, keyboard use. Compare with the design if there is one. Start the dev server if needed, and stop what you started. With no browser tool, mark those criteria not verified and list the manual checks. Never report them as passed.
 
@@ -129,25 +145,27 @@ After each batch, have a fresh agent review the batch's diff (`git add -A`, then
 
 Never reach green by weakening or deleting tests, silencing errors or changing what a criterion says.
 
-### Stop after every batch
+### Checkpoints: ask before committing
 
-When a batch is reviewed and fixed, end your turn and wait, after the last batch too. Do not start the next batch or the audit until the user says to continue, even in auto mode.
+In the review modes there is a checkpoint after each ticket, or after each reviewed batch, the last one included. Nothing in it is committed yet. **Do not run `git commit` on it, and do not start the next ticket or batch, until the user has approved.** Passing checks and a clean review are not approval, and neither is silence or a permission mode that allows commits.
 
-Record the checkpoint in `progress.md` (`git add -A && git write-tree`) and give the user what they need to check the batch themselves:
+Record the checkpoint in `progress.md` (`git add -A && git write-tree`) and give the user what they need to check it themselves:
 
-- what it delivered, and its commits
+- what it delivered, and the files changed
 - how to run it, then numbered steps to try, each with the expected result
 - what you verified and how, and what you could not
 - parked questions and decisions you made alone
-- what the next batch will do
+- the suggested commit message, and what comes next
 
-If they report a problem, fix it like a ticket, verify it and stop again.
+Then ask with AskUserQuestion: commit and continue, fix something first, or stop here. If that tool is unavailable, end your turn and wait.
 
-**When the user continues,** first look for changes of theirs since the checkpoint. Read any new commits. If there are uncommitted changes, ask them to commit those before you go on, so your commits and rollbacks cannot touch them. With `--no-commit`, compare `git add -A && git write-tree` with the checkpoint, and keep what differs as theirs. If their changes affect the remaining tickets, update those first.
+- **Commit and continue:** run `git add -A && git write-tree` again. If it differs from the checkpoint, or there are new commits, the user changed something: show what, and ask whether it belongs in this commit. If not, ask them to move it out of the way first. Then commit (one commit for the ticket, or for the batch), update the remaining tickets if their changes affect them, and continue.
+- **Fix something first:** fix it like a ticket, verify it, and present the checkpoint again.
+- **Stop here:** leave everything uncommitted, record where things stand and say how to resume.
 
 ## 7. Audit the finished work
 
-Batch reviews see pieces. Once no ticket is left to work on and the user has said to continue, audit the whole thing, also when some tickets ended up blocked. Give a fresh reviewer the goal, the decisions, the plan and the full diff from the base commit, uncommitted changes included (`git add -A`, then `git diff --cached <base-commit>`), but not the implementers' reports, so it judges the code and not the story about it. It looks for:
+Batch reviews see pieces. Once no ticket is left to work on and any last checkpoint is approved, audit the whole thing, also when some tickets ended up blocked. Give a fresh reviewer the goal, the decisions, the plan and the full diff from the base commit, uncommitted changes included (`git add -A`, then `git diff --cached <base-commit>`), but not the implementers' reports, so it judges the code and not the story about it. It looks for:
 
 - **Bugs:** edge cases, error handling, races, state that goes stale, regressions in callers of what changed.
 - **Gaps:** anything the goal needs that no ticket covered. Compare with the goal, not only with the tickets.
@@ -157,13 +175,13 @@ Batch reviews see pieces. Once no ticket is left to work on and the user has sai
 
 Run a browser pass over the whole feature too, since pieces that work alone can fail together.
 
-Check each finding against the code before acting on it. Fix real bugs, gaps and security problems, with a test where one can be written, and small improvements inside the code you changed. Only list larger refactors, work outside the feature and anything that would change a decision: those are the user's call. Fix as in step 6, then rerun all checks and have the fixes reviewed. Two rounds at most; what is still open goes in the report.
+Check each finding against the code before acting on it. Fix real bugs, gaps and security problems, with a test where one can be written, and small improvements inside the code you changed. Only list larger refactors, work outside the feature and anything that would change a decision: those are the user's call. Fix as in step 6, then rerun all checks and have the fixes reviewed. Two rounds at most; what is still open goes in the report. In the review modes, present the fixes as a checkpoint before committing them.
 
 Write the findings and what happened to each in `audit-<feature>.md`.
 
 ## 8. End of the run
 
-Apart from the stop after each batch, the run ends when one of these is true. Say which:
+Apart from checkpoints, the run ends when one of these is true. Say which:
 
 - **Done:** every ticket is finished, the audit is complete, and afterwards the done check and the full test suite pass.
 - **Blocked:** everything left depends on something parked or blocked.
