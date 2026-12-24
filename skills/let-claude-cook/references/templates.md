@@ -124,11 +124,12 @@ Create it at the start and update it after every step, so that a new session cou
 Goal: <the user's words>
 Done check: <check>
 Started: <date and time>   Time limit: <or none>   Working time used: <so far>   Commits: <yes or no>
+Mode: <review each ticket / review each batch / commit automatically>
 Base: <branch> at <commit>
 Feature branch: <name>
 Failing before we started: <checks, or none>
 Current step: <number and name>
-Waiting after batch: <number, or no>   Checkpoint: <hash>
+Waiting at checkpoint: <ticket or batch, or no>   Checkpoint: <hash>
 
 ## Answers and decisions
 <everything the user said that shapes the work>
