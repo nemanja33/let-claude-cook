@@ -52,6 +52,9 @@ Source: plan-<feature>.md. If a ticket and the plan disagree, the decisions win.
 ## Goal of the batch
 What can be checked once it is finished.
 
+## How to check this batch
+How to run it, then numbered steps a person can follow, each with the expected result.
+
 ## Order
 #a -> #b -> #c, and which can be skipped if one blocks.
 
@@ -82,6 +85,7 @@ One block per ticket. Everything inside the block is sent to a fresh agent as is
 
 ```
 You are implementing ticket #a of <feature>: <one sentence>. <What earlier tickets already did.>
+Take your time: read before you write, and check your work before you report.
 
 ## Read first
 1. CLAUDE.md: <sections>
@@ -119,11 +123,12 @@ Create it at the start and update it after every step, so that a new session cou
 
 Goal: <the user's words>
 Done check: <check>
-Started: <date and time>   Time limit: <or none>   Deadline: <or none>   Commits: <yes or no>
+Started: <date and time>   Time limit: <or none>   Working time used: <so far>   Commits: <yes or no>
 Base: <branch> at <commit>
 Feature branch: <name>
 Failing before we started: <checks, or none>
 Current step: <number and name>
+Waiting after batch: <number, or no>   Checkpoint: <hash>
 
 ## Answers and decisions
 <everything the user said that shapes the work>
